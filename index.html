@@ -241,7 +241,62 @@ th:nth-child(4) {
   padding-left: 1.25rem;
 }
 
-.possible-licenses > ul > li + li {
+.license-list-layout {
+  position: relative;
+  transform: translateX(clamp(0px, calc(45vw - 342px), 1cm));
+}
+
+@media (max-width: 720px) {
+  .license-list-layout > ul {
+    width: calc(100% - 1cm - 20px);
+  }
+}
+
+.license-scale {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 4px);
+  width: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.license-scale-arrow {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 12px;
+}
+
+.license-scale-arrow::before {
+  position: absolute;
+  top: 0;
+  bottom: -14px;
+  left: calc(100% - 1px);
+  width: 3px;
+  background: linear-gradient(to bottom, #198754 0 75%, #dc3545 75% 100%);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.license-scale-arrow::after {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 1px);
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #198754;
+  border-left: 6px solid transparent;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.license-list-layout > ul > li + li {
   margin-top: 0.5cm;
 }
 
@@ -1563,15 +1618,22 @@ Note : L’attribution d’une licence CC est irrévocable. Prenez le temps de c
     <div class="col1">
         <section class="possible-licenses" aria-labelledby="possibleLicensesTitle">
             <h2 id="possibleLicensesTitle">LICENCES POSSIBLES</h2>
-            <ul>
-                <li class="possible-license" id="license-cc0" data-license-number="1">CC0 1.0 (domaine public)</li>
-                <li class="possible-license" id="license-cc-by" data-license-number="2">CC BY 4.0</li>
-                <li class="possible-license" id="license-cc-by-sa" data-license-number="3">CC BY-SA 4.0</li>
-                <li class="possible-license" id="license-cc-by-nc" data-license-number="4">CC BY-NC 4.0</li>
-                <li class="possible-license" id="license-cc-by-nc-sa" data-license-number="5">CC BY-NC-SA 4.0</li>
-                <li class="possible-license" id="license-cc-by-nd" data-license-number="6">CC BY-ND 4.0</li>
-                <li class="possible-license" id="license-cc-by-nc-nd" data-license-number="7">CC BY-NC-ND 4.0</li>
-            </ul>
+            <div class="license-list-layout">
+                <ul>
+                    <li class="possible-license" id="license-cc0" data-license-number="1">CC0 1.0 (domaine public)</li>
+                    <li class="possible-license" id="license-cc-by" data-license-number="2">CC BY 4.0</li>
+                    <li class="possible-license" id="license-cc-by-sa" data-license-number="3">CC BY-SA 4.0</li>
+                    <li class="possible-license" id="license-cc-by-nc" data-license-number="4">CC BY-NC 4.0</li>
+                    <li class="possible-license" id="license-cc-by-nc-sa" data-license-number="5">CC BY-NC-SA 4.0</li>
+                    <li class="possible-license" id="license-cc-by-nd" data-license-number="6">CC BY-ND 4.0</li>
+                    <li class="possible-license" id="license-cc-by-nc-nd" data-license-number="7">CC BY-NC-ND 4.0</li>
+                </ul>
+                <aside class="license-scale" aria-label="Degré de liberté des licences">
+                    <span>Libre</span>
+                    <span class="license-scale-arrow" aria-hidden="true"></span>
+                    <span>Non libre</span>
+                </aside>
+            </div>
             <aside class="license-legend" aria-labelledby="licenseLegendTitle">
                 <h3 id="licenseLegendTitle">Légende</h3>
                 <p>CC = Creative Commons</p>
