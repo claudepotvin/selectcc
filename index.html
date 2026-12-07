@@ -11,7 +11,7 @@ Cette appli demande à l'utilisateur de préciser quelques options afin de perme
 
 *******************************************************
 LICENCE
-Copyright (C) 2026 Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 7 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -994,7 +994,7 @@ function activatePossibleLicenseLinks() {
 
     const licenseDetails = {
       "license-cc0": [
-        "Vous renoncez dans le monde entier à vos droits sur l’œuvre : vous ne serez pas cité comme autrice ou auteur.",
+      "Vous renoncez dans le monde entier à vos droits sur l’œuvre : vous ne serez pas cité comme auteur.",
         "Quiconque peut partager ou modifier votre œuvre, même à des fins commerciales, sans avoir besoin de vous demander l’autorisation."
       ],
       "license-cc-by": [
@@ -1042,6 +1042,7 @@ function activatePossibleLicenseLinks() {
       tooltip.className = "license-info-tooltip";
       tooltip.setAttribute("role", "tooltip");
       infoButton.setAttribute("aria-describedby", tooltip.id);
+      infoButton.setAttribute("aria-controls", tooltip.id);
 
       const details = document.createElement("ul");
       licenseDetails[licenseItem.id].forEach(text => {
@@ -1067,6 +1068,7 @@ function activatePossibleLicenseLinks() {
         if (event.key === "Escape") {
           licenseItem.classList.remove("is-info-open");
           infoButton.setAttribute("aria-expanded", "false");
+          infoButton.blur();
         }
       });
 
@@ -2183,7 +2185,7 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
     <span id="closeModal" class="close">&times;</span>
     <h2>Licence GNU GPLv3</h2>
     <pre>
-Copyright (C) 2026 Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 7 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
