@@ -1494,7 +1494,9 @@ function renderCompatibilityTable() {
   const headerRow = table.createTHead().insertRow();
   const axisHeading = document.createElement("th");
   axisHeading.scope = "col";
-  axisHeading.textContent = "Adaptation → / Origine ↓";
+  axisHeading.appendChild(document.createTextNode("Adaptation →"));
+  axisHeading.appendChild(document.createElement("br"));
+  axisHeading.appendChild(document.createTextNode("Origine ↓"));
   headerRow.appendChild(axisHeading);
 
   compatibilityChartOrder.forEach(license => {
@@ -2393,6 +2395,7 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
       <li><a href="https://creativecommons.org/chooser/" target="_blank">Licence Chooser (Creative Commons)</a></li>
       <li>(2026, 21 mai) Midi-discussion sur les licences ouvertes et libres avec Sonya Morales. fabriqueREL. Inédit.</a></li>
 <li><a href="https://www.bda.ulaval.ca/utilisation-libre/oeuvres-sous-licence-creative-commons/" target="_blank">Oeuvres sous licence CC (U. Laval)</a></li>
+      <li><a href="#compatibilityModal">Tableau de compatibilité des licences CC</a></li>
     </ul>
   </div>
 </div>
@@ -2555,29 +2558,38 @@ window.addEventListener("click", (event) => {
   }
 });
 
-const compatibilityLink = document.getElementById("compatibilityLink");
 const compatibilityModal = document.getElementById("compatibilityModal");
 const closeCompatibilityModal = document.getElementById("closeCompatibilityModal");
+let compatibilityModalTrigger = null;
 
-compatibilityLink.addEventListener("click", event => {
+document.addEventListener("click", event => {
+  const trigger = event.target.closest && event.target.closest('a[href="#compatibilityModal"]');
+  if (!trigger) return;
   event.preventDefault();
+  compatibilityModalTrigger = trigger;
   compatibilityModal.style.display = "block";
   closeCompatibilityModal.focus();
 });
-closeCompatibilityModal.addEventListener("click", () => {
+
+function closeCompatibilityWindow() {
   compatibilityModal.style.display = "none";
-  compatibilityLink.focus();
+  if (compatibilityModalTrigger && document.contains(compatibilityModalTrigger)) {
+    compatibilityModalTrigger.focus();
+  }
+  compatibilityModalTrigger = null;
+}
+
+closeCompatibilityModal.addEventListener("click", () => {
+  closeCompatibilityWindow();
 });
 window.addEventListener("click", event => {
   if (event.target === compatibilityModal) {
-    compatibilityModal.style.display = "none";
-    compatibilityLink.focus();
+    closeCompatibilityWindow();
   }
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && compatibilityModal.style.display === "block") {
-    compatibilityModal.style.display = "none";
-    compatibilityLink.focus();
+    closeCompatibilityWindow();
   }
 });
 
