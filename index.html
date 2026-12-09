@@ -50,7 +50,7 @@ Note pour les francophones : Pour des raisons légales, cette licence n'est pour
 
 .container {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   position: relative;
   border-top: 2px solid #0078D7;
 }
@@ -247,10 +247,9 @@ th:nth-child(4) {
   transform: translateX(clamp(0px, calc(45vw - 342px), 1cm));
 }
 
-@media (max-width: 720px) {
-  .license-list-layout > ul {
-    width: calc(100% - 1cm - 20px);
-  }
+.license-list-layout > ul {
+  box-sizing: border-box;
+  width: calc(100% - 1cm - clamp(0px, calc(45vw - 342px), 1cm) - 0.19cm);
 }
 
 .license-scale {
@@ -351,6 +350,12 @@ th:nth-child(4) {
 .possible-license {
   position: relative;
   color: #000;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.possible-license:hover {
+  background-color: #e8f2fb;
+  color: #005a9e;
 }
 
 .possible-license a {
@@ -422,9 +427,20 @@ th:nth-child(4) {
 }
 
 .licence-options-table td {
-  width: 50%;
   text-align: left;
   vertical-align: top;
+}
+
+.licence-options-table .decision-question-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.65rem;
+}
+
+.licence-options-table .decision-question-text {
+  min-width: 0;
+  padding-left: 0.5rem;
 }
 
 .licence-options-table .implication-option {
@@ -436,12 +452,29 @@ th:nth-child(4) {
   background-color: #e8f2fb;
 }
 
+.licence-options-table .implication-option.is-current {
+  background-color: #e8f2fb;
+}
+
 .licence-options-table .implication-option.is-active label {
   color: #005a9e;
 }
 
 .licence-options-table .implication-option.is-active input {
   accent-color: #0078d7;
+}
+
+.licence-options-table .implication-option.is-disabled {
+  background-color: #eee;
+}
+
+.licence-options-table .implication-option.is-disabled label {
+  color: #777;
+  cursor: not-allowed;
+}
+
+.licence-options-table .implication-option.is-disabled input {
+  cursor: not-allowed;
 }
 
 .licence-options-table .implication-option::after {
@@ -461,14 +494,47 @@ th:nth-child(4) {
   opacity: 1;
 }
 
-.licence-options-table input[type="checkbox"] {
-  display: inline-block;
-  margin: 0 0.5rem 0 0;
-  vertical-align: middle;
+.licence-options-table .decision-answer-buttons,
+.licence-options-table .decision-answer-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.licence-options-table .decision-answer-buttons[hidden],
+.licence-options-table .decision-answer-summary[hidden] {
+  display: none;
+}
+
+.licence-options-table .decision-answer-buttons button,
+.licence-options-table .decision-modify-button {
+  margin-top: 0;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #0078d7;
+  border-radius: 4px;
+  background: #fff;
+  color: #005a9e;
+  cursor: pointer;
+}
+
+.licence-options-table .decision-answer-buttons button:hover,
+.licence-options-table .decision-modify-button:hover {
+  background: #e8f2fb;
+}
+
+.licence-options-table .implication-option.is-current .decision-answer-buttons button {
+  font-weight: 600;
 }
 
 .licence-options-table .implications-column {
   vertical-align: top;
+}
+
+@media (max-width: 700px) {
+  .licence-options-table .decision-question-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
 }
 
 .licence-options-table .implications-cell {
@@ -814,6 +880,7 @@ width: 100%;
 
 .col1 {
     margin-left: -0.5cm;
+    min-width: 0;
 }
 
 select {
@@ -1080,30 +1147,167 @@ function setPossibleLicenseGrey(licenseId, isChecked) {
   licenseItem.classList.toggle("is-greyed", isChecked);
 }
 
-function updatePossibleLicenses() {
-  const isOptionChecked = optionNumber =>
-    document.querySelector(`#implication-option-${optionNumber} input[type='checkbox']`).checked;
-  const requiresAttribution = isOptionChecked(1);
-  const allowsCommercial = isOptionChecked(2);
-  const allowsDerivatives = isOptionChecked(3);
-  const requiresShareAlike = isOptionChecked(4);
+const decisionQuestionOrder = ["attribution", "modifications", "shareAlike", "commercial"];
+const decisionQuestionElements = {
+  modifications: "implication-option-3",
+  shareAlike: "implication-option-4",
+  commercial: "implication-option-2",
+  attribution: "implication-option-1"
+};
+const decisionQuestionImplications = {
+  modifications: showOption3Implication,
+  shareAlike: showOption4Implication,
+  commercial: showOption2Implication,
+  attribution: showOption1Implication
+};
+const decisionAnswers = {};
+const decisionLicenses = [
+  { number: 1, conditions: { attribution: false } },
+  { number: 2, conditions: { attribution: true, modifications: true, shareAlike: false, commercial: true } },
+  { number: 3, conditions: { attribution: true, modifications: true, shareAlike: true, commercial: true } },
+  { number: 4, conditions: { attribution: true, modifications: true, shareAlike: false, commercial: false } },
+  { number: 5, conditions: { attribution: true, modifications: true, shareAlike: true, commercial: false } },
+  { number: 6, conditions: { attribution: true, modifications: false, commercial: true } },
+  { number: 7, conditions: { attribution: true, modifications: false, commercial: false } }
+];
 
-  [
-    ["license-cc0", requiresAttribution || requiresShareAlike],
-    ["license-cc-by", requiresShareAlike],
-    ["license-cc-by-sa", false],
-    ["license-cc-by-nc", allowsCommercial || requiresShareAlike],
-    ["license-cc-by-nc-sa", allowsCommercial],
-    ["license-cc-by-nd", allowsDerivatives || requiresShareAlike],
-    ["license-cc-by-nc-nd", allowsCommercial || allowsDerivatives || requiresShareAlike]
-  ].forEach(([licenseId, isGreyed]) => setPossibleLicenseGrey(licenseId, isGreyed));
+function getNextDecisionQuestion() {
+  if (decisionAnswers.attribution === undefined) {
+    return "attribution";
+  }
+  if (!decisionAnswers.attribution) {
+    return null;
+  }
+  if (decisionAnswers.modifications === undefined) {
+    return "modifications";
+  }
+  if (!decisionAnswers.modifications) {
+    return decisionAnswers.commercial === undefined ? "commercial" : null;
+  }
+  if (decisionAnswers.shareAlike === undefined) {
+    return "shareAlike";
+  }
+  if (decisionAnswers.commercial === undefined) {
+    return "commercial";
+  }
+  return null;
 }
 
-function option1() { updatePossibleLicenses(); }
-function option2() { updatePossibleLicenses(); }
-function option3() { updatePossibleLicenses(); }
-function option4() { updatePossibleLicenses(); }
-window.addEventListener("DOMContentLoaded", updatePossibleLicenses);
+function updatePossibleLicenses() {
+  const possibleLicenses = decisionLicenses.filter(license =>
+    decisionQuestionOrder.every(question =>
+      decisionAnswers[question] === undefined ||
+      license.conditions[question] === undefined ||
+      license.conditions[question] === decisionAnswers[question]
+    )
+  );
+  if (possibleLicenses.length === 0) {
+    throw new Error("No Creative Commons license matches the selected answers");
+  }
+
+  const possibleLicenseNumbers = new Set(possibleLicenses.map(license => license.number));
+  document.querySelectorAll(".possible-license").forEach(licenseItem => {
+    const licenseNumber = Number(licenseItem.dataset.licenseNumber);
+    setPossibleLicenseGrey(licenseItem.id, !possibleLicenseNumbers.has(licenseNumber));
+  });
+}
+
+function showChosenLicenseDetails() {
+  const implicationsTitle = document.querySelector(".implications-title");
+  const implications = document.getElementById("implicationsContent");
+  const chosenLicenses = [...document.querySelectorAll(".possible-license:not(.is-greyed)")];
+  if (!implicationsTitle || !implications) {
+    throw new Error("Missing implications display elements");
+  }
+  if (chosenLicenses.length !== 1) {
+    throw new Error(`Expected one matching license, found ${chosenLicenses.length}`);
+  }
+
+  const chosenLicense = chosenLicenses[0];
+  const licenseLink = chosenLicense.querySelector("a");
+  const licenseDetails = chosenLicense.querySelector(".license-info-tooltip ul");
+  if (!licenseLink || !licenseDetails) {
+    throw new Error("Missing details for the chosen license");
+  }
+
+  implicationsTitle.textContent = licenseLink.textContent.trim();
+  implications.textContent = "";
+  licenseDetails.querySelectorAll("li").forEach(detail => {
+    const bullet = document.createElement("div");
+    bullet.className = "implications-bullet";
+    bullet.textContent = `• ${detail.textContent.trim()}`;
+    implications.appendChild(bullet);
+  });
+}
+
+function clearDecisionAnswersFrom(question) {
+  const startIndex = decisionQuestionOrder.indexOf(question);
+  if (startIndex < 0) {
+    throw new Error(`Unknown decision question: ${question}`);
+  }
+  decisionQuestionOrder.slice(startIndex).forEach(questionToClear => {
+    delete decisionAnswers[questionToClear];
+  });
+}
+
+function answerDecision(question, answer) {
+  if (!Object.prototype.hasOwnProperty.call(decisionQuestionElements, question)) {
+    throw new Error(`Unknown decision question: ${question}`);
+  }
+  if (typeof answer !== "boolean" || getNextDecisionQuestion() !== question) {
+    throw new Error(`Decision question is not active: ${question}`);
+  }
+
+  clearDecisionAnswersFrom(question);
+  decisionAnswers[question] = answer;
+  renderDecisionFlow();
+}
+
+function reopenDecision(question) {
+  clearDecisionAnswersFrom(question);
+  renderDecisionFlow();
+}
+
+function renderDecisionFlow() {
+  const currentQuestion = getNextDecisionQuestion();
+  const implications = document.getElementById("implicationsContent");
+  if (!implications) {
+    throw new Error("Missing implications content element");
+  }
+  implications.textContent = "";
+  document.querySelectorAll(".implication-option.is-active").forEach(option => {
+    option.classList.remove("is-active");
+  });
+
+  decisionQuestionOrder.forEach(question => {
+    const option = document.getElementById(decisionQuestionElements[question]);
+    const answerButtons = option && option.querySelector(".decision-answer-buttons");
+    const answerSummary = option && option.querySelector(".decision-answer-summary");
+    const answerText = option && option.querySelector(".decision-answer-text");
+    if (!option || !answerButtons || !answerSummary || !answerText) {
+      throw new Error(`Incomplete decision question: ${question}`);
+    }
+
+    const isAnswered = decisionAnswers[question] !== undefined;
+    const isCurrent = currentQuestion === question;
+    option.hidden = !isAnswered && !isCurrent;
+    option.classList.toggle("is-current", isCurrent);
+    answerButtons.hidden = !isCurrent;
+    answerSummary.hidden = !isAnswered;
+    if (isAnswered) {
+      answerText.textContent = `Réponse : ${decisionAnswers[question] ? "Oui" : "Non"}`;
+    }
+  });
+
+  updatePossibleLicenses();
+  if (currentQuestion) {
+    decisionQuestionImplications[currentQuestion]();
+  } else {
+    showChosenLicenseDetails();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", renderDecisionFlow);
 
 function keepLicenseTooltipInViewport(licenseItem) {
   const tooltip = licenseItem.querySelector(".license-info-tooltip");
@@ -1136,7 +1340,7 @@ function activatePossibleLicenseLinks() {
 
     const licenseDetails = {
       "license-cc0": [
-      "Vous renoncez dans le monde entier à vos droits sur l’œuvre : vous ne serez pas cité comme auteur.",
+      "Vous renoncez dans le monde entier à vos droits sur l’œuvre : vous ne serez pas cité.e comme autrice ou auteur.",
         "Quiconque peut partager ou modifier votre œuvre, même à des fins commerciales, sans avoir besoin de vous demander l’autorisation."
       ],
       "license-cc-by": [
@@ -1238,14 +1442,25 @@ function activatePossibleLicenseLinks() {
 }
 window.addEventListener("DOMContentLoaded", activatePossibleLicenseLinks);
 
-let implicationTimer = null;
-
-function showImplication(text, optionId) {
+function showImplication(text, optionId, answer) {
   const implications = document.getElementById("implicationsContent");
   const activeOption = document.getElementById(optionId);
+  const implicationsTitle = document.querySelector(".implications-title");
   if (!activeOption) {
     throw new Error(`Unknown implication option: ${optionId}`);
   }
+  if (!implicationsTitle) {
+    throw new Error("Missing implications title element");
+  }
+  if (activeOption.hidden) {
+    return;
+  }
+  if (getNextDecisionQuestion() === null) {
+    return;
+  }
+  implicationsTitle.textContent = typeof answer === "boolean"
+    ? `IMPLICATIONS D'UN ${answer ? "OUI" : "NON"}`
+    : "IMPLICATIONS";
   document.querySelectorAll(".implication-option.is-active").forEach(option => {
     option.classList.remove("is-active");
   });
@@ -1257,41 +1472,49 @@ function showImplication(text, optionId) {
     bullet.textContent = line;
     implications.appendChild(bullet);
   });
-  if (implicationTimer !== null) {
-    clearTimeout(implicationTimer);
-  }
-  implicationTimer = setTimeout(() => {
-    implications.textContent = "";
-    activeOption.classList.remove("is-active");
-    implicationTimer = null;
-  }, 60000);
 }
 
-function showOption1Implication() {
+function showOption1Implication(answer) {
   showImplication(
-    "• Mon œuvre entre de façon irrévocable dans le domaine public et je ne recevrai aucune reconnaissance pour le travail effectué.",
-    "implication-option-1"
+    answer === true
+      ? "Vous recevrez une certaine reconnaissance pour le travail effectué."
+      : answer === false
+        ? "Votre œuvre entre de façon irrévocable dans le domaine public, ce qui permet le maximum de liberté aux créateurs qui voudront l’adapter."
+        : "• Mon œuvre entre de façon irrévocable dans le domaine public et je ne recevrai aucune reconnaissance pour le travail effectué.",
+    "implication-option-1",
+    answer
   );
 }
 
-function showOption2Implication() {
+function showOption2Implication(answer) {
   showImplication(
-    "• Peut limiter l’exploitation commerciale. Cependnat, comme l’obligation de citer votre œuvre (libre et gratuite) demeure, l’œuvre commerciale doit apporter une plus-value substantielle pour intéresser les acheteurs.\n• La mention NC empêche d’utiliser des extraits de sa propre œuvre (ex. tableau ou figure) pour publier dans une revue payante.\n• Incompatible avec Wikipédia (CC BY SA).\n• Peut compliquer certaines adaptions et réduire la diffusion de l’œuvre (voir le tableau de compatibilité des licences).",
-    "implication-option-2"
+    answer === true
+      ? "• Donne de la latitude aux personnes et aux organisations qui voudront adapter ou utiliser votre œuvre en tout ou en partie."
+      : "• La mention NC peut limiter l’exploitation commerciale. Cependant, comme l’obligation de citer votre œuvre (libre et gratuite) demeure, l’œuvre commerciale doit apporter une plus-value substantielle pour intéresser les acheteurs.\n• Elle empêche d’utiliser des extraits de sa propre œuvre (ex. tableau ou figure) pour publier dans une revue payante.\n• Elle est incompatible avec Wikipédia (CC BY SA).\n• Elle peut compliquer certaines adaptations et réduire la diffusion de l’œuvre (voir le tableau de compatibilité des licences).",
+    "implication-option-2",
+    answer
   );
 }
 
-function showOption3Implication() {
+function showOption3Implication(answer) {
   showImplication(
-    "• Permet toute forme d’œuvres dérivées (transformation ou remix).",
-    "implication-option-3"
+    answer === false
+      ? "• L’œuvre ne sera pas considérée comme une ressource éducative libre (REL).\n• La licence ne permettra pas la création d’œuvres dérivées."
+      : "• Nécessaire pour les ressources éducatives libres (REL).\n• Permet toute forme d’œuvres dérivées (transformation ou remix).",
+    "implication-option-3",
+    answer
   );
 }
 
-function showOption4Implication() {
+function showOption4Implication(answer) {
   showImplication(
-    "• Pertinent si vous craignez que des versions dérivées de votre œuvre s’en éloignent trop.\n• Empêche l’appropriation exclusive des améliorations.\n• Peut compliquer certaines adaptions et réduire la diffusion (voir le tableau de compatibilité des licences).",
-    "implication-option-4"
+    answer === true
+      ? "• Indiqué si vous craignez que des versions dérivées de votre œuvre s’en éloignent trop.\n• Empêche l’appropriation exclusive des améliorations.\n• Peut compliquer certaines adaptations et réduire la diffusion (voir le tableau de compatibilité des licences)."
+      : answer === false
+        ? "• Donne plus de latitude aux personnes qui voudront adapter ou utiliser votre oeuvre en tout ou en partie."
+        : "• Pertinent si vous craignez que des versions dérivées de votre œuvre s’en éloignent trop.\n• Empêche l’appropriation exclusive des améliorations.\n• Peut compliquer certaines adaptations et réduire la diffusion (voir le tableau de compatibilité des licences).",
+    "implication-option-4",
+    answer
   );
 }
 
@@ -2342,27 +2565,75 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
         <!--  ********************************************************** -->
         <!-- Colonne 2 : SORTIE -->
     <div class="col2"> 
-        <div class="title-out" id="AttribOutTitre">COCHER LES OPTIONS PERTINENTES<p></p>
+        <div class="title-out" id="AttribOutTitre">CHOISIR UNE LICENCE CREATIVE COMMONS<p></p>
         </div>
 
         <table class="licence-options-table">
-            <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+            <colgroup><col style="width:60%"><col style="width:40%"></colgroup>
             <tbody>
                 <tr>
-                    <td id="implication-option-1" class="implication-option" onmouseenter="showOption1Implication()"><label><input type="checkbox" checked onchange="option1()">Je tiens à être cité comme autrice ou auteur.</label></td>
+                    <td id="implication-option-1" class="implication-option" onmouseenter="showOption1Implication()">
+                        <div class="decision-question-row">
+                            <div class="decision-question-text" id="question-attribution">Souhaitez-vous être cité.e comme autrice ou auteur&nbsp;?</div>
+                            <div class="decision-answer-buttons" role="group" aria-labelledby="question-attribution">
+                                <button type="button" onmouseenter="showOption1Implication(true)" onclick="answerDecision('attribution', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption1Implication(false)" onclick="answerDecision('attribution', false)">Non</button>
+                            </div>
+                            <div class="decision-answer-summary" hidden>
+                                <span class="decision-answer-text"></span>
+                                <button type="button" class="decision-modify-button" onclick="reopenDecision('attribution')">Modifier</button>
+                            </div>
+                        </div>
+                    </td>
                     <td class="implications-column" rowspan="4">
                         <div class="implications-title">IMPLICATIONS</div>
                         <div class="implications-cell" id="implicationsContent" aria-live="polite"></div>
                     </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-3" class="implication-option" onmouseenter="showOption3Implication()"><label><input type="checkbox" onchange="option3()">J’autorise la modification de mon œuvre (ressource éducative libre ou REL).</label></td>
+                    <td id="implication-option-3" class="implication-option" onmouseenter="showOption3Implication()">
+                        <div class="decision-question-row">
+                            <div class="decision-question-text" id="question-modifications">Autorisez-vous les modifications de votre œuvre&nbsp;?</div>
+                            <div class="decision-answer-buttons" role="group" aria-labelledby="question-modifications">
+                                <button type="button" onmouseenter="showOption3Implication(true)" onclick="answerDecision('modifications', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption3Implication(false)" onclick="answerDecision('modifications', false)">Non</button>
+                            </div>
+                            <div class="decision-answer-summary" hidden>
+                                <span class="decision-answer-text"></span>
+                                <button type="button" class="decision-modify-button" onclick="reopenDecision('modifications')">Modifier</button>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-2" class="implication-option" onmouseenter="showOption2Implication()"><label><input type="checkbox" onchange="option2()">Je refuse toute utilisation commerciale de mon œuvre.</label></td>
+                    <td id="implication-option-4" class="implication-option" onmouseenter="showOption4Implication()">
+                        <div class="decision-question-row">
+                            <div class="decision-question-text" id="question-share-alike">Souhaitez-vous que les modifications soient partagées sous les mêmes conditions&nbsp;?</div>
+                            <div class="decision-answer-buttons" role="group" aria-labelledby="question-share-alike">
+                                <button type="button" onmouseenter="showOption4Implication(true)" onclick="answerDecision('shareAlike', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption4Implication(false)" onclick="answerDecision('shareAlike', false)">Non</button>
+                            </div>
+                            <div class="decision-answer-summary" hidden>
+                                <span class="decision-answer-text"></span>
+                                <button type="button" class="decision-modify-button" onclick="reopenDecision('shareAlike')">Modifier</button>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-4" class="implication-option" onmouseenter="showOption4Implication()"><label><input type="checkbox" onchange="option4()">J’exige que mon œuvre soit partagée avec la même licence.</label></td>
+                    <td id="implication-option-2" class="implication-option" onmouseenter="showOption2Implication()">
+                        <div class="decision-question-row">
+                            <div class="decision-question-text" id="question-commercial">Autorisez-vous les utilisations commerciales de votre œuvre&nbsp;?</div>
+                            <div class="decision-answer-buttons" role="group" aria-labelledby="question-commercial">
+                                <button type="button" onmouseenter="showOption2Implication(true)" onclick="answerDecision('commercial', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption2Implication(false)" onclick="answerDecision('commercial', false)">Non</button>
+                            </div>
+                            <div class="decision-answer-summary" hidden>
+                                <span class="decision-answer-text"></span>
+                                <button type="button" class="decision-modify-button" onclick="reopenDecision('commercial')">Modifier</button>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>
