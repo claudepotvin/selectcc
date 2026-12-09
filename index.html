@@ -1,8 +1,8 @@
 
 <!DOCTYPE html>
 <!-- SÉLECTEUR DE LICENCE CREATIVE COMMONS (CC)
-v beta-d - 2026.12.07
-Copyright (C) 2026, 8 déc. - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+v beta-f - 2026.12.07
+Copyright (C) 2026, 9 déc. - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 # Assistance à la programmation réalisée avec Microsoft Copilot
 Lien fonctionnel : https://claudepotvin.github.io/selectcc/
 Sources : https://github.com/claudepotvin/selectcc
@@ -11,7 +11,7 @@ Cette appli demande à l'utilisateur de préciser quelques options afin de perme
 
 *******************************************************
 LICENCE
-Copyright (C) 2026, Dec. 8 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 9 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -561,6 +561,14 @@ th:nth-child(4) {
   font-weight: bold;
   color: #000;
   text-align: center;
+  margin-bottom: 4px;
+}
+
+.implications-subtitle {
+  min-height: 1.35em;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: bold;
   margin-bottom: 4px;
 }
 
@@ -1154,12 +1162,6 @@ const decisionQuestionElements = {
   commercial: "implication-option-2",
   attribution: "implication-option-1"
 };
-const decisionQuestionImplications = {
-  modifications: showOption3Implication,
-  shareAlike: showOption4Implication,
-  commercial: showOption2Implication,
-  attribution: showOption1Implication
-};
 const decisionAnswers = {};
 const decisionLicenses = [
   { number: 1, conditions: { attribution: false } },
@@ -1214,9 +1216,10 @@ function updatePossibleLicenses() {
 
 function showChosenLicenseDetails() {
   const implicationsTitle = document.querySelector(".implications-title");
+  const implicationsSubtitle = document.getElementById("implicationsSubtitle");
   const implications = document.getElementById("implicationsContent");
   const chosenLicenses = [...document.querySelectorAll(".possible-license:not(.is-greyed)")];
-  if (!implicationsTitle || !implications) {
+  if (!implicationsTitle || !implicationsSubtitle || !implications) {
     throw new Error("Missing implications display elements");
   }
   if (chosenLicenses.length !== 1) {
@@ -1230,7 +1233,8 @@ function showChosenLicenseDetails() {
     throw new Error("Missing details for the chosen license");
   }
 
-  implicationsTitle.textContent = licenseLink.textContent.trim();
+  implicationsTitle.textContent = "AIDE";
+  implicationsSubtitle.textContent = `Votre choix de licence : ${licenseLink.textContent.trim()}`;
   implications.textContent = "";
   licenseDetails.querySelectorAll("li").forEach(detail => {
     const bullet = document.createElement("div");
@@ -1301,7 +1305,7 @@ function renderDecisionFlow() {
 
   updatePossibleLicenses();
   if (currentQuestion) {
-    decisionQuestionImplications[currentQuestion]();
+    showDefaultHelpMessage();
   } else {
     showChosenLicenseDetails();
   }
@@ -1444,13 +1448,14 @@ window.addEventListener("DOMContentLoaded", activatePossibleLicenseLinks);
 
 function showImplication(text, optionId, answer) {
   const implications = document.getElementById("implicationsContent");
+  const implicationsSubtitle = document.getElementById("implicationsSubtitle");
   const activeOption = document.getElementById(optionId);
   const implicationsTitle = document.querySelector(".implications-title");
   if (!activeOption) {
     throw new Error(`Unknown implication option: ${optionId}`);
   }
-  if (!implicationsTitle) {
-    throw new Error("Missing implications title element");
+  if (!implicationsTitle || !implicationsSubtitle || !implications) {
+    throw new Error("Missing implications display elements");
   }
   if (activeOption.hidden) {
     return;
@@ -1458,9 +1463,10 @@ function showImplication(text, optionId, answer) {
   if (getNextDecisionQuestion() === null) {
     return;
   }
-  implicationsTitle.textContent = typeof answer === "boolean"
-    ? `IMPLICATIONS D'UN ${answer ? "OUI" : "NON"}`
-    : "IMPLICATIONS";
+  implicationsTitle.textContent = "AIDE";
+  implicationsSubtitle.textContent = typeof answer === "boolean"
+    ? `Implications d'un ${answer ? "oui" : "non"}`
+    : "";
   document.querySelectorAll(".implication-option.is-active").forEach(option => {
     option.classList.remove("is-active");
   });
@@ -1472,6 +1478,24 @@ function showImplication(text, optionId, answer) {
     bullet.textContent = line;
     implications.appendChild(bullet);
   });
+}
+
+function showDefaultHelpMessage() {
+  if (getNextDecisionQuestion() === null) {
+    return;
+  }
+  const implicationsTitle = document.querySelector(".implications-title");
+  const implicationsSubtitle = document.getElementById("implicationsSubtitle");
+  const implications = document.getElementById("implicationsContent");
+  if (!implicationsTitle || !implicationsSubtitle || !implications) {
+    throw new Error("Missing implications display elements");
+  }
+  document.querySelectorAll(".implication-option.is-active").forEach(option => {
+    option.classList.remove("is-active");
+  });
+  implicationsTitle.textContent = "AIDE";
+  implicationsSubtitle.textContent = "";
+  implications.textContent = "Veuillez répondre aux questions pour choisir une licence CC";
 }
 
 function showOption1Implication(answer) {
@@ -2110,7 +2134,7 @@ function openTab(LeTab, btn) {
 <!-- <div style="display: flex; justify-content: space-between; align-items: center;"></div>    
   -->  
  <div style="margin-top: 10px; font-size: 1.2rem; ">
-    Cet outil interactif vous  guide dans la sélection d’une licence Creative Commons pour votre oeuvre.
+    Cet outil interactif vous guide dans la sélection d’une licence Creative Commons (CC) pour votre oeuvre.
 
 </div>
 
@@ -2568,16 +2592,16 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
         <div class="title-out" id="AttribOutTitre">CHOISIR UNE LICENCE CREATIVE COMMONS<p></p>
         </div>
 
-        <table class="licence-options-table">
+        <table class="licence-options-table" onmouseenter="showDefaultHelpMessage()">
             <colgroup><col style="width:60%"><col style="width:40%"></colgroup>
             <tbody>
                 <tr>
-                    <td id="implication-option-1" class="implication-option" onmouseenter="showOption1Implication()">
+                    <td id="implication-option-1" class="implication-option">
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-attribution">Souhaitez-vous être cité.e comme autrice ou auteur&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-attribution">
-                                <button type="button" onmouseenter="showOption1Implication(true)" onclick="answerDecision('attribution', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption1Implication(false)" onclick="answerDecision('attribution', false)">Non</button>
+                                <button type="button" onmouseenter="showOption1Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('attribution', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption1Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('attribution', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2586,17 +2610,18 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                         </div>
                     </td>
                     <td class="implications-column" rowspan="4">
-                        <div class="implications-title">IMPLICATIONS</div>
+                        <div class="implications-title">AIDE</div>
+                        <div class="implications-subtitle" id="implicationsSubtitle"></div>
                         <div class="implications-cell" id="implicationsContent" aria-live="polite"></div>
                     </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-3" class="implication-option" onmouseenter="showOption3Implication()">
+                    <td id="implication-option-3" class="implication-option">
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-modifications">Autorisez-vous les modifications de votre œuvre&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-modifications">
-                                <button type="button" onmouseenter="showOption3Implication(true)" onclick="answerDecision('modifications', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption3Implication(false)" onclick="answerDecision('modifications', false)">Non</button>
+                                <button type="button" onmouseenter="showOption3Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('modifications', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption3Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('modifications', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2606,12 +2631,12 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                     </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-4" class="implication-option" onmouseenter="showOption4Implication()">
+                    <td id="implication-option-4" class="implication-option">
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-share-alike">Souhaitez-vous que les modifications soient partagées sous les mêmes conditions&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-share-alike">
-                                <button type="button" onmouseenter="showOption4Implication(true)" onclick="answerDecision('shareAlike', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption4Implication(false)" onclick="answerDecision('shareAlike', false)">Non</button>
+                                <button type="button" onmouseenter="showOption4Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('shareAlike', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption4Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('shareAlike', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2621,12 +2646,12 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                     </td>
                 </tr>
                 <tr>
-                    <td id="implication-option-2" class="implication-option" onmouseenter="showOption2Implication()">
+                    <td id="implication-option-2" class="implication-option">
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-commercial">Autorisez-vous les utilisations commerciales de votre œuvre&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-commercial">
-                                <button type="button" onmouseenter="showOption2Implication(true)" onclick="answerDecision('commercial', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption2Implication(false)" onclick="answerDecision('commercial', false)">Non</button>
+                                <button type="button" onmouseenter="showOption2Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('commercial', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption2Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('commercial', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2681,7 +2706,7 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
     <span id="closeModal" class="close">&times;</span>
     <h2>Licence GNU GPLv3</h2>
     <pre>
-Copyright (C) 2026, Dec. 8 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 9 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
