@@ -1262,6 +1262,7 @@ function answerDecision(question, answer) {
     throw new Error(`Decision question is not active: ${question}`);
   }
 
+  helpMessagePinned = false;
   clearDecisionAnswersFrom(question);
   decisionAnswers[question] = answer;
   renderDecisionFlow();
@@ -1278,10 +1279,12 @@ function renderDecisionFlow() {
   if (!implications) {
     throw new Error("Missing implications content element");
   }
-  implications.textContent = "";
-  document.querySelectorAll(".implication-option.is-active").forEach(option => {
-    option.classList.remove("is-active");
-  });
+  if (!helpMessagePinned) {
+    implications.textContent = "";
+    document.querySelectorAll(".implication-option.is-active").forEach(option => {
+      option.classList.remove("is-active");
+    });
+  }
 
   decisionQuestionOrder.forEach(question => {
     const option = document.getElementById(decisionQuestionElements[question]);
@@ -1446,7 +1449,37 @@ function activatePossibleLicenseLinks() {
 }
 window.addEventListener("DOMContentLoaded", activatePossibleLicenseLinks);
 
+let defaultHelpMessageTimeout = null;
+let helpMessagePinned = false;
+
+function cancelDefaultHelpMessageTimeout() {
+  if (defaultHelpMessageTimeout !== null) {
+    clearTimeout(defaultHelpMessageTimeout);
+    defaultHelpMessageTimeout = null;
+  }
+}
+
+function pinHelpMessage() {
+  helpMessagePinned = true;
+  cancelDefaultHelpMessageTimeout();
+}
+
+function scheduleDefaultHelpMessage() {
+  if (helpMessagePinned) {
+    return;
+  }
+  cancelDefaultHelpMessageTimeout();
+  defaultHelpMessageTimeout = setTimeout(() => {
+    defaultHelpMessageTimeout = null;
+    showDefaultHelpMessage();
+  }, 5000);
+}
+
 function showImplication(text, optionId, answer) {
+  if (helpMessagePinned) {
+    return;
+  }
+  cancelDefaultHelpMessageTimeout();
   const implications = document.getElementById("implicationsContent");
   const implicationsSubtitle = document.getElementById("implicationsSubtitle");
   const activeOption = document.getElementById(optionId);
@@ -1481,6 +1514,10 @@ function showImplication(text, optionId, answer) {
 }
 
 function showDefaultHelpMessage() {
+  if (helpMessagePinned) {
+    return;
+  }
+  cancelDefaultHelpMessageTimeout();
   if (getNextDecisionQuestion() === null) {
     return;
   }
@@ -2600,8 +2637,8 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-attribution">Souhaitez-vous être cité.e comme autrice ou auteur&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-attribution">
-                                <button type="button" onmouseenter="showOption1Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('attribution', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption1Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('attribution', false)">Non</button>
+                                <button type="button" onmouseenter="showOption1Implication(true)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('attribution', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption1Implication(false)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('attribution', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2612,7 +2649,7 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                     <td class="implications-column" rowspan="4">
                         <div class="implications-title">AIDE</div>
                         <div class="implications-subtitle" id="implicationsSubtitle"></div>
-                        <div class="implications-cell" id="implicationsContent" aria-live="polite"></div>
+                        <div class="implications-cell" id="implicationsContent" aria-live="polite" onclick="pinHelpMessage()"></div>
                     </td>
                 </tr>
                 <tr>
@@ -2620,8 +2657,8 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-modifications">Autorisez-vous les modifications de votre œuvre&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-modifications">
-                                <button type="button" onmouseenter="showOption3Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('modifications', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption3Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('modifications', false)">Non</button>
+                                <button type="button" onmouseenter="showOption3Implication(true)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('modifications', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption3Implication(false)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('modifications', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2635,8 +2672,8 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-share-alike">Souhaitez-vous que les modifications soient partagées sous les mêmes conditions&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-share-alike">
-                                <button type="button" onmouseenter="showOption4Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('shareAlike', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption4Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('shareAlike', false)">Non</button>
+                                <button type="button" onmouseenter="showOption4Implication(true)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('shareAlike', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption4Implication(false)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('shareAlike', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
@@ -2650,8 +2687,8 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
                         <div class="decision-question-row">
                             <div class="decision-question-text" id="question-commercial">Autorisez-vous les utilisations commerciales de votre œuvre&nbsp;?</div>
                             <div class="decision-answer-buttons" role="group" aria-labelledby="question-commercial">
-                                <button type="button" onmouseenter="showOption2Implication(true)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('commercial', true)">Oui</button>
-                                <button type="button" onmouseenter="showOption2Implication(false)" onmouseleave="showDefaultHelpMessage()" onclick="answerDecision('commercial', false)">Non</button>
+                                <button type="button" onmouseenter="showOption2Implication(true)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('commercial', true)">Oui</button>
+                                <button type="button" onmouseenter="showOption2Implication(false)" onmouseleave="scheduleDefaultHelpMessage()" onclick="answerDecision('commercial', false)">Non</button>
                             </div>
                             <div class="decision-answer-summary" hidden>
                                 <span class="decision-answer-text"></span>
