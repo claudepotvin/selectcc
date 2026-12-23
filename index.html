@@ -1517,7 +1517,17 @@ function showImplication(text, optionId, answer) {
   text.split("\n").forEach(line => {
     const bullet = document.createElement("div");
     bullet.className = "implications-bullet";
-    bullet.textContent = line;
+    const boldText = "sans l'autorisation des titulaires";
+    const boldTextIndex = line.indexOf(boldText);
+    if (boldTextIndex === -1) {
+      bullet.textContent = line;
+    } else {
+      bullet.append(
+        document.createTextNode(line.slice(0, boldTextIndex)),
+        Object.assign(document.createElement("strong"), { textContent: boldText }),
+        document.createTextNode(line.slice(boldTextIndex + boldText.length))
+      );
+    }
     implications.appendChild(bullet);
   });
 }
@@ -1560,7 +1570,7 @@ function showOption2Implication(answer) {
   showImplication(
     answer === true
       ? "• Donne de la latitude aux personnes et aux organisations qui voudront adapter ou utiliser votre œuvre en tout ou en partie."
-      : "• La mention NC peut limiter l’exploitation commerciale. Cependant, comme l’obligation de citer votre œuvre (libre et gratuite) demeure, l’œuvre commerciale doit apporter une plus-value substantielle pour intéresser les acheteurs.\n• Elle empêche d’utiliser des extraits de sa propre œuvre (ex. tableau ou figure) pour publier dans une revue payante.\n• Elle est incompatible avec Wikipédia (CC BY SA).\n• Elle peut compliquer certaines adaptations et réduire la diffusion de l’œuvre (voir le tableau de compatibilité des licences).",
+      : "• La mention NC peut limiter l’exploitation commerciale. Cependant, comme l’obligation de citer votre œuvre (libre et gratuite) demeure, l’œuvre commerciale doit apporter une plus-value substantielle pour intéresser les acheteurs.\n• Elle empêche d’utiliser des extraits (ex. tableau ou figure) pour publier dans une revue payante sans l'autorisation des titulaires.\n• Elle est incompatible avec Wikipédia (CC BY SA).\n• Elle peut compliquer certaines adaptations et réduire la diffusion de l’œuvre (voir le tableau de compatibilité des licences).",
     "implication-option-2",
     answer
   );
