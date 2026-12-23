@@ -1,8 +1,8 @@
 
 <!DOCTYPE html>
 <!-- SÉLECTEUR DE LICENCE CREATIVE COMMONS (CC)
-v beta-f - 2026.12.07
-Copyright (C) 2026, 9 déc. - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+v beta-h - 2026.12.23
+Copyright (C) 2026, 23 déc. - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 # Assistance à la programmation réalisée avec Microsoft Copilot
 Lien fonctionnel : https://claudepotvin.github.io/selectcc/
 Sources : https://github.com/claudepotvin/selectcc
@@ -11,7 +11,7 @@ Cette appli demande à l'utilisateur de préciser quelques options afin de perme
 
 *******************************************************
 LICENCE
-Copyright (C) 2026, Dec. 9 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 23 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -402,6 +402,10 @@ th:nth-child(4) {
 
 .license-info-tooltip li + li {
   margin-top: 0.5rem;
+}
+
+.license-info-warning {
+  color: #c00;
 }
 
 .possible-license.is-info-open .license-info-tooltip {
@@ -1373,13 +1377,15 @@ function activatePossibleLicenseLinks() {
       "license-cc-by-nd": [
         "On doit vous citer comme autrice ou auteur.",
         "L’œuvre peut être partagée pour toute utilisation, y compris commerciale.",
-        "L’œuvre ne peut pas être modifiée."
+        "L’œuvre ne peut pas être modifiée.",
+        "Attention : incompatible avec les ressources éducatives libres (REL)."
       ],
       "license-cc-by-nc-nd": [
         "On doit vous citer comme autrice ou auteur.",
         "L’œuvre peut être partagée.",
         "Toute utilisation commerciale est interdite.",
-        "L’œuvre ne peut pas être modifiée."
+        "L’œuvre ne peut pas être modifiée.",
+        "Attention : incompatible avec les ressources éducatives libres (REL)."
       ]
     };
 
@@ -1401,6 +1407,9 @@ function activatePossibleLicenseLinks() {
       licenseDetails[licenseItem.id].forEach(text => {
         const detail = document.createElement("li");
         detail.textContent = text;
+        if (text.startsWith("Attention : incompatible avec les ressources éducatives libres")) {
+          detail.classList.add("license-info-warning");
+        }
         details.appendChild(detail);
       });
       tooltip.appendChild(details);
@@ -2243,7 +2252,7 @@ window.addEventListener("DOMContentLoaded", () => {
       <button id="btn2" data-tab="tab2" onclick="openTab('tab2', this)">Infos sur l'oeuvre d'origine</button>
     </div> -->
 
-<span class="quote" id="Infos_prelim">Toutes les licences CC autorisent le partage d’une œuvre (copie et diffusion).
+<span class="quote" id="Infos_prelim">Toutes les licences CC autorisent le partage d’une œuvre (copie et diffusion) et permettent le libre accès.
 Note : L’attribution d’une licence CC est irrévocable. Prenez le temps de choisir la licence appropriée.
 </span>
 
@@ -2269,9 +2278,9 @@ Note : L’attribution d’une licence CC est irrévocable. Prenez le temps de c
                     <li class="possible-license" id="license-cc-by-nc-nd" data-license-number="7">CC BY-NC-ND 4.0</li>
                 </ul>
                 <aside class="license-scale" aria-label="Degré de liberté des licences">
-                    <span>Libre</span>
+                    <span>Très <legend></legend>libre</span>
                     <span class="license-scale-arrow" aria-hidden="true"></span>
-                    <span>Non libre</span>
+                    <span>Peu libre</span>
                 </aside>
             </div>
             <a id="compatibilityLink" class="license-compatibility-link" href="#compatibilityModal">
@@ -2743,7 +2752,7 @@ document.getElementById("dateEvenement").addEventListener("change", function () 
     <span id="closeModal" class="close">&times;</span>
     <h2>Licence GNU GPLv3</h2>
     <pre>
-Copyright (C) 2026, Dec. 9 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+Copyright (C) 2026, Dec. 23 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
